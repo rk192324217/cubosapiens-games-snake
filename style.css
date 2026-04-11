@@ -1,0 +1,353 @@
+/* ── Reset & Base ───────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:          #0a0a14;
+  --bg-card:     #0d0d1a;
+  --bg-deep:     #060610;
+  --purple-900:  #26215C;
+  --purple-800:  #3C3489;
+  --purple-600:  #534AB7;
+  --purple-400:  #7F77DD;
+  --purple-200:  #AFA9EC;
+  --purple-100:  #CECBF6;
+  --purple-50:   #EEEDFE;
+  --green-neon:  #39FF14;
+  --red:         #E24B4A;
+  --red-dark:    #A32D2D;
+  --text-muted:  rgba(175, 169, 236, 0.6);
+  --border:      rgba(83, 74, 183, 0.5);
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--purple-200);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+
+/* ── App Shell ──────────────────────────────────────────── */
+#app {
+  width: 100%;
+  max-width: 480px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-height: 100vh;
+}
+
+/* ── Screens ────────────────────────────────────────────── */
+.screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+.screen.active {
+  display: flex;
+}
+
+/* ── Game Card ──────────────────────────────────────────── */
+.game-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+/* ── Typography ─────────────────────────────────────────── */
+.title {
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--purple-200);
+  letter-spacing: 3px;
+}
+.title.small {
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+.title.over {
+  font-size: 26px;
+  color: var(--red);
+  letter-spacing: 3px;
+}
+.subtitle {
+  font-size: 12px;
+  color: var(--purple-600);
+  letter-spacing: 1px;
+  margin-top: -4px;
+}
+.section-title {
+  font-size: 11px;
+  color: var(--purple-600);
+  letter-spacing: 1px;
+  align-self: flex-start;
+  margin-bottom: -2px;
+}
+
+/* ── Buttons ────────────────────────────────────────────── */
+.btn {
+  width: 100%;
+  padding: 10px 0;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--purple-600);
+  background: var(--bg-card);
+  color: var(--purple-200);
+  font-size: 13px;
+  font-family: inherit;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover {
+  background: var(--purple-900);
+}
+.btn-primary {
+  background: var(--purple-600);
+  color: var(--purple-50);
+  border-color: var(--purple-400);
+}
+.btn-primary:hover {
+  background: var(--purple-800);
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+/* ── Splash Canvas ──────────────────────────────────────── */
+#splash-canvas {
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  max-width: 100%;
+}
+
+/* ── Customise Options ──────────────────────────────────── */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.opt-btn {
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--purple-800);
+  background: var(--bg-deep);
+  color: var(--purple-400);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.opt-btn:hover {
+  border-color: var(--purple-400);
+  background: var(--purple-900);
+}
+.opt-btn.selected {
+  border-color: var(--purple-200);
+  background: var(--purple-900);
+  color: var(--purple-50);
+}
+.food-opt {
+  font-size: 18px;
+  padding: 8px 4px;
+}
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+.color-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.color-dot:hover {
+  transform: scale(1.1);
+}
+.color-dot.selected {
+  border-color: #ffffff;
+  transform: scale(1.18);
+}
+
+/* ── Mode Select ────────────────────────────────────────── */
+.mode-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.mode-card {
+  background: var(--bg-deep);
+  border: 0.5px solid var(--purple-800);
+  border-radius: var(--radius-md);
+  padding: 12px 6px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.mode-card:hover {
+  background: var(--purple-900);
+}
+.mode-card.selected {
+  border-color: var(--purple-200);
+  background: var(--purple-900);
+}
+.mode-icon {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.mc-title {
+  font-size: 12px;
+  color: var(--purple-200);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.mc-desc {
+  font-size: 10px;
+  color: var(--purple-600);
+  margin-top: 4px;
+}
+
+/* ── Speed Slider ───────────────────────────────────────── */
+.speed-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.speed-label {
+  font-size: 11px;
+  color: var(--purple-600);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.speed-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--purple-400);
+  cursor: pointer;
+}
+#speed-label {
+  font-size: 11px;
+  color: var(--purple-200);
+  min-width: 52px;
+  text-align: right;
+}
+
+/* ── HUD ────────────────────────────────────────────────── */
+#hud {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 360px;
+  font-size: 12px;
+  color: var(--purple-400);
+  padding: 0 4px;
+}
+#score-val, #hi-val {
+  color: var(--purple-200);
+  font-weight: 600;
+}
+#mode-label {
+  color: var(--purple-600);
+  letter-spacing: 1px;
+}
+
+/* ── Game Canvas ────────────────────────────────────────── */
+#canvas-wrap {
+  width: 100%;
+  max-width: 360px;
+}
+#game-canvas {
+  display: block;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  width: 100%;
+  height: auto;
+}
+
+/* ── D-Pad ──────────────────────────────────────────────── */
+#dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 4px;
+  margin-top: 4px;
+}
+.dp {
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--purple-800);
+  background: var(--bg-card);
+  color: var(--purple-400);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.1s;
+}
+.dp:active {
+  background: var(--purple-900);
+}
+
+/* ── Game Over ──────────────────────────────────────────── */
+#over-score {
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--red);
+  margin: 4px 0;
+}
+#over-best {
+  font-size: 13px;
+  color: var(--red-dark);
+  margin-bottom: 4px;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 400px) {
+  #dpad {
+    grid-template-columns: repeat(3, 42px);
+    grid-template-rows: repeat(3, 42px);
+  }
+  .dp {
+    font-size: 16px;
+  }
+  .mode-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
