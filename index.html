@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
-<title>Snake | CUBOSAPIENS</title>
+<title>Snake – Free Retro Arcade Game | CuboSapiens</title>
 <meta name="description" content="Play classic Snake free at CuboSapiens. Six snake types, 10 colour themes, three game modes, emoji food. No download, no login."/>
 <meta name="keywords" content="snake game, classic snake, free snake online, retro arcade, cubosapiens"/>
 <meta name="author" content="CuboSapiens"/>
@@ -63,7 +63,7 @@ body{
 }
 
 .logo-slot{display:flex;align-items:center;gap:8px;text-decoration:none}
-/* REPLACE .logo-pill with: <img src="/assets/logo.png" style="height:32px"> */
+
 .logo-pill{
   height:32px;padding:0 10px;
   background:linear-gradient(135deg,#ffe600,#ff6a00);
@@ -348,8 +348,7 @@ body{
 ═══════════════════════════════════════════════════ -->
 <header class="page-header">
   <a href="https://cubosapiens.world" class="logo-slot" aria-label="CuboSapiens Home">
- <img src="/assets/logo.png" alt="CuboSapiens" style="height:32px; border-radius:100%; border:rgb(179, 255, 72) 1px solid;">
-    <!-- <div class="logo-pill">CS</div> -->
+<img src="/assets/logo.png" alt="CuboSapiens" style="height:32px; border-radius:100%; border:rgb(179, 255, 72) 1px solid;">
     <div class="site-lbl">CUBO<br>SAPIENS</div>
   </a>
   <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -578,9 +577,37 @@ canvas.width=COLS*20; canvas.height=ROWS*20;
 const CELL=canvas.width/COLS; // 20px
 
 /* ═══════════════════════════════════════════════════
+   PERSISTENCE — localStorage save / load
+   Key: 'cubosapiens_snake_v1'
+   Saves: theme index, all cfg settings, hi-score.
+   Returning users skip the splash and load their
+   favourite theme + snake instantly.
+═══════════════════════════════════════════════════ */
+const SAVE_KEY = 'cubosapiens_snake_v1';
+
+function savePrefs() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      themeIdx : activeThemeIdx,
+      cfg      : { ...cfg },
+      hiScore  : hiScore,
+      visited  : true
+    }));
+  } catch(e) { /* storage unavailable — fail silently */ }
+}
+
+function loadPrefs() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+/* ═══════════════════════════════════════════════════
    STATE
 ═══════════════════════════════════════════════════ */
 let T=THEMES[0];
+let activeThemeIdx=0;
 const cfg={snakeType:0,snakeColor:'#39FF14',foodType:0,foodColor:'#E24B4A',mode:'classic',speed:2};
 let snake,dir,nextDir,food,walls;
 let score=0,hiScore=0,loopId=null,paused=false,gameState='idle',blink=0;
@@ -620,8 +647,10 @@ function buildPalettes(){
 }
 
 function selectPalette(i){
+  activeThemeIdx = i;
   document.querySelectorAll('.pal-card').forEach((c,j)=>{c.classList.toggle('active',j===i);c.style.borderColor=j===i?THEMES[j].sval:'transparent'});
   applyTheme(THEMES[i]);
+  savePrefs(); // persist theme choice immediately
 }
 
 /* ═══════════════════════════════════════════════════
@@ -668,19 +697,19 @@ function drawSegmentOn(px,s,i,x,y,C,dirForEyes){
 function buildCustomUI(){
   const stC=document.getElementById('snake-types');
   stC.innerHTML=SNAKE_TYPES.map((t,i)=>`<button class="opt-btn${i===cfg.snakeType?' selected':''}" data-idx="${i}">${t}</button>`).join('');
-  stC.querySelectorAll('.opt-btn').forEach(b=>b.addEventListener('click',()=>{cfg.snakeType=+b.dataset.idx;buildCustomUI()}));
+  stC.querySelectorAll('.opt-btn').forEach(b=>b.addEventListener('click',()=>{cfg.snakeType=+b.dataset.idx;buildCustomUI();savePrefs()}));
 
   const scC=document.getElementById('snake-colors');
   scC.innerHTML=SNAKE_COLORS.map(c=>`<div class="color-dot${c===cfg.snakeColor?' selected':''}" style="background:${c}" data-color="${c}"></div>`).join('');
-  scC.querySelectorAll('.color-dot').forEach(d=>d.addEventListener('click',()=>{cfg.snakeColor=d.dataset.color;buildCustomUI()}));
+  scC.querySelectorAll('.color-dot').forEach(d=>d.addEventListener('click',()=>{cfg.snakeColor=d.dataset.color;buildCustomUI();savePrefs()}));
 
   const ftC=document.getElementById('food-types');
   ftC.innerHTML=FOOD_TYPES.map((f,i)=>`<button class="opt-btn${i===cfg.foodType?' selected':''}" style="font-size:11px;padding:7px 10px" data-idx="${i}"><i class="fa-solid ${FOOD_FA[i]}"></i><br><span style="font-size:4.5px;display:block;margin-top:3px">${f}</span></button>`).join('');
-  ftC.querySelectorAll('.opt-btn').forEach(b=>b.addEventListener('click',()=>{cfg.foodType=+b.dataset.idx;buildCustomUI()}));
+  ftC.querySelectorAll('.opt-btn').forEach(b=>b.addEventListener('click',()=>{cfg.foodType=+b.dataset.idx;buildCustomUI();savePrefs()}));
 
   const fcC=document.getElementById('food-colors');
   fcC.innerHTML=FOOD_COLORS.map(c=>`<div class="color-dot${c===cfg.foodColor?' selected':''}" style="background:${c}" data-color="${c}"></div>`).join('');
-  fcC.querySelectorAll('.color-dot').forEach(d=>d.addEventListener('click',()=>{cfg.foodColor=d.dataset.color;buildCustomUI()}));
+  fcC.querySelectorAll('.color-dot').forEach(d=>d.addEventListener('click',()=>{cfg.foodColor=d.dataset.color;buildCustomUI();savePrefs()}));
 
   drawPreview();
 }
@@ -688,6 +717,7 @@ function buildCustomUI(){
 function selectMode(m){
   cfg.mode=m;
   ['classic','infinity','walls'].forEach(x=>document.getElementById('mc-'+x).classList.toggle('selected',x===m));
+  savePrefs(); // persist mode choice
 }
 
 /* ═══════════════════════════════════════════════════
@@ -755,7 +785,7 @@ function togglePause(){
 }
 
 function updateScoreUI(){
-  if(score>hiScore)hiScore=score;
+  if(score>hiScore){hiScore=score;savePrefs();} // persist new hi-score immediately
   document.getElementById('sdp').textContent=String(score).padStart(3,'0');
   document.getElementById('bdp').textContent=String(hiScore).padStart(3,'0');
   document.getElementById('score-val').textContent=score;
@@ -994,7 +1024,7 @@ function initEvents(){
   document.getElementById('btn-themes-play').addEventListener('click',()=>showScreen('mode'));
   document.querySelectorAll('.mode-card').forEach(c=>c.addEventListener('click',()=>selectMode(c.dataset.mode)));
   const sl=document.getElementById('speed-slider');
-  sl.addEventListener('input',()=>{cfg.speed=+sl.value;document.getElementById('speed-label-val').textContent=SPEED_LABELS[cfg.speed]});
+  sl.addEventListener('input',()=>{cfg.speed=+sl.value;document.getElementById('speed-label-val').textContent=SPEED_LABELS[cfg.speed];savePrefs();});
   document.getElementById('btn-mode-back').addEventListener('click',()=>showScreen('menu'));
   document.getElementById('btn-start').addEventListener('click',startGame);
   document.getElementById('sbtn').addEventListener('click',startGame);
@@ -1021,15 +1051,122 @@ function initEvents(){
 }
 
 /* ═══════════════════════════════════════════════════
-   BOOT
+   BOOT — restore saved preferences then start
 ═══════════════════════════════════════════════════ */
 function init(){
-  buildPalettes();buildCustomUI();applyTheme(THEMES[0]);
-  initEvents();initSplash();updateScoreUI();
-  // draw blank canvas
-  ctx.fillStyle=T.bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+  // 1. Build static UI (palettes grid, customise UI)
+  buildPalettes();
+
+  // 2. Restore saved data from localStorage
+  const saved = loadPrefs();
+  if(saved){
+    // Restore hi-score
+    if(typeof saved.hiScore === 'number') hiScore = saved.hiScore;
+
+    // Restore cfg (snake type, colour, food, mode, speed)
+    if(saved.cfg){
+      Object.assign(cfg, saved.cfg);
+      // Clamp values to safe ranges in case data is stale
+      cfg.snakeType  = Math.min(Math.max(cfg.snakeType,  0), SNAKE_TYPES.length - 1);
+      cfg.foodType   = Math.min(Math.max(cfg.foodType,   0), FOOD_TYPES.length  - 1);
+      cfg.speed      = Math.min(Math.max(cfg.speed,      1), 4);
+      if(!SNAKE_COLORS.includes(cfg.snakeColor)) cfg.snakeColor = SNAKE_COLORS[0];
+      if(!FOOD_COLORS.includes(cfg.foodColor))   cfg.foodColor  = FOOD_COLORS[0];
+      if(!['classic','infinity','walls'].includes(cfg.mode)) cfg.mode = 'classic';
+    }
+
+    // Restore theme
+    const ti = (typeof saved.themeIdx === 'number' && saved.themeIdx >= 0 && saved.themeIdx < THEMES.length)
+      ? saved.themeIdx : 0;
+    activeThemeIdx = ti;
+    applyTheme(THEMES[ti]);
+    // Mark the correct palette card as active
+    document.querySelectorAll('.pal-card').forEach((c,j)=>{
+      c.classList.toggle('active', j===ti);
+      c.style.borderColor = j===ti ? THEMES[j].sval : 'transparent';
+    });
+
+    // Restore speed slider position
+    const sl = document.getElementById('speed-slider');
+    sl.value = cfg.speed;
+    document.getElementById('speed-label-val').textContent = SPEED_LABELS[cfg.speed];
+
+    // Restore mode card highlight
+    ['classic','infinity','walls'].forEach(m=>
+      document.getElementById('mc-'+m).classList.toggle('selected', m===cfg.mode));
+
+  } else {
+    // First visit — defaults
+    activeThemeIdx = 0;
+    applyTheme(THEMES[0]);
+  }
+
+  // 3. Build customise UI with restored cfg
+  buildCustomUI();
+
+  // 4. Wire all events
+  initEvents();
+
+  // 5. Splash animation (always plays, good for brand)
+  initSplash();
+
+  // 6. Update score display (shows restored hi-score)
+  updateScoreUI();
+
+  // 7. Draw blank canvas
+  ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 8. Returning users: show a "welcome back" toast and skip splash
+  if(saved && saved.visited){
+    showScreen('menu');
+    showWelcomeBack(saved);
+  }
 }
-document.addEventListener('DOMContentLoaded',init);
+
+/* Small welcome-back toast shown to returning users */
+function showWelcomeBack(saved){
+  const toast = document.createElement('div');
+  toast.style.cssText = [
+    'position:fixed','bottom:18px','left:50%',
+    'transform:translateX(-50%)',
+    'background:var(--shell)',
+    'border:2px solid var(--btnb)',
+    'color:var(--sval)',
+    'font-family:"Press Start 2P",monospace',
+    'font-size:6px',
+    'padding:10px 18px',
+    'border-radius:8px',
+    'box-shadow:3px 3px 0 #000',
+    'z-index:9999',
+    'letter-spacing:1px',
+    'text-align:center',
+    'line-height:1.9',
+    'max-width:90vw',
+    'pointer-events:none',
+    'opacity:0',
+    'transition:opacity 0.3s'
+  ].join(';');
+
+  const themeName = THEMES[activeThemeIdx] ? THEMES[activeThemeIdx].name : 'NEON';
+  const snakeName = SNAKE_TYPES[cfg.snakeType] || 'Classic';
+  toast.innerHTML =
+    '<i class="fa-solid fa-circle-check" style="color:var(--s1);margin-right:6px"></i>' +
+    'WELCOME BACK!<br>' +
+    '<span style="color:var(--lbl)">' + themeName + ' THEME &middot; ' + snakeName.toUpperCase() + ' SNAKE</span>' +
+    (saved.hiScore > 0 ? '<br><span style="color:var(--sval)">BEST: ' + saved.hiScore + '</span>' : '');
+
+  document.body.appendChild(toast);
+  requestAnimationFrame(()=>{
+    toast.style.opacity='1';
+    setTimeout(()=>{
+      toast.style.opacity='0';
+      setTimeout(()=>toast.remove(), 350);
+    }, 3200);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
 </html>
